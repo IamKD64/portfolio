@@ -34,7 +34,7 @@
 var c=navigator.connection||{},low=c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
 var mob=window.matchMedia&&matchMedia('(max-width:760px)').matches;var on=f==='1'||q||(f!=='0'&&(low||mob));window.__lite=on;
 if(on){try{Object.defineProperty(window,'devicePixelRatio',{get:function(){return 1}})}catch(e){}
-var r=window.requestAnimationFrame.bind(window);var n=0;window.requestAnimationFrame=function(cb){return r(function(t){if(++n%2)return r(cb);cb(t)})}}})();
+}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -460,6 +460,7 @@ h1,h2,h3,p,dd,.cv,.fcl,.rd,.rk{overflow-wrap:anywhere}
   .rtabs{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
 }
 /* adaptive performance: lighter effects on older or data-saving devices */
+.lite .orr .sys,.lite .orr .ring,.lite .ping,.lite .caret{animation:none!important}
 .lite *,.lite *::before,.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .lite .glow{display:none}
 .lite .reveal{transition-duration:.45s!important}
@@ -575,6 +576,32 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 /* ---- Print ---- */
 @media print{#stage,#worldbg,.veil,.nav,.hirefab,.glow,#prog{display:none!important}body{background:#fff;color:#000}section{min-height:0;page-break-inside:avoid}}
 </style>
+<style id="layout-tweaks">
+.brand .bl{display:none}
+@media(max-width:1250px){.brand{display:none}}
+.nav .orr{margin-left:auto}
+@media(min-width:901px){
+  #hero .hcard{margin-left:auto}
+  #hero{background:linear-gradient(to left,rgba(0,0,0,.8),rgba(0,0,0,.35) 45%,transparent 70%),linear-gradient(to top,rgba(0,0,0,.6),transparent 40%)}
+}
+</style>
+<style id="perf-overrides">
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.card,.col,.rview,.readout,.fcta,.crow,.chat,.status,.rtab,.cs,.hcard,.shead,.thead,.fstats,.rnote,.labbox.on{background-color:rgba(8,5,3,.82)}
+.btn{background:rgba(8,5,3,.7)}
+.nav{background:rgba(8,5,3,.78)}
+/* promote the fixed layers once, avoid repaint of page content under them */
+#stage,#worldbg{will-change:transform;transform:translateZ(0)}
+.veil{will-change:auto}
+html{scroll-behavior:auto}
+@media (hover:hover) and (pointer:fine){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important}}
+</style>
+<style id="hero-flat">
+/* hero text sits directly on the 3D scene: no box, just a soft scrim for legibility */
+#hero .hcard{background:radial-gradient(ellipse 85% 75% at 40% 50%,rgba(7,4,2,.62),rgba(7,4,2,.28) 55%,transparent 78%)!important;border:0!important;box-shadow:none!important;border-radius:0;overflow:visible;padding-left:0;padding-right:0}
+@media(max-width:900px){#hero .hcard{background:radial-gradient(ellipse 100% 85% at 50% 50%,rgba(7,4,2,.72),rgba(7,4,2,.4) 60%,transparent 85%)!important}}
+</style>
 </head>
 <body>
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
@@ -585,7 +612,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 <div class="veil"></div>
 
 <header class="nav">
-  <a class="brand" href="#hero" aria-label="Dhanushkumar K, back to top"><span class="bl">DK</span><span class="bn">Dhanushkumar <em>K</em></span></a>
+  <a class="brand" href="#hero" aria-label="Dhanushkumar K, back to top"><span class="bn">Dhanushkumar <em>K</em></span></a>
   <nav aria-label="Primary"><ul>
     <li><a href="#about">About</a></li><li><a href="#work">Projects</a></li><li><a href="#skills">Skills</a></li>
     <li><a href="#experience">Experience</a></li><li><a href="#education">Education</a></li><li><a href="#freelance">Freelance</a></li>
@@ -594,7 +621,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   <button class="orr" type="button" aria-label="Menu" aria-expanded="false"><span class="sys"><span class="t t1"><i class="ring"></i></span><span class="t t2"><i class="ring"></i></span><span class="t t3"><i class="ring"></i></span><b class="sun"></b></span></button>
 </header>
 <main>
-  <section id="hero" data-k="0.55,0,1.5,0">
+  <section id="hero" data-k="-0.55,0,1.5,0">
     <div class="grab pe" id="grab" aria-hidden="true"></div>
     <div class="hcard">
 <p class="label reveal">AI/ML Engineer &amp; Data Scientist · Bengaluru</p>
@@ -836,12 +863,12 @@ window.__S = { x:0, y:0, zoom:1, disp:0 };
     if (window.__lab && window.__lab.engaged){ if (i === pi) a[2] = 9; if (j === pi) b[2] = 9; }
     ['x','y','zoom','disp','w'].forEach((k, n) => { const tv = (a[n]||0) + ((b[n]||0) - (a[n]||0))*u, c0 = cur[k]||0; cur[k] = c0 + (tv - c0)*e; S[k] = cur[k]; });
     let ny = 0;
-    if (labbox){ const r = labbox.getBoundingClientRect(); ny = (r.top + r.height/2 - innerHeight/2)/(innerHeight/2); }
+    if (labbox && Math.abs(cur.w||0) > .001){ const r = labbox.getBoundingClientRect(); ny = (r.top + r.height/2 - innerHeight/2)/(innerHeight/2); }
     S.ny = ny*(cur.w||0);
     let act = 0; const line = scrollY + innerHeight*.4; tops.forEach((t, n) => { if (t <= line) act = n; });
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) act = secs.length - 1;
-    links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + secs[act].id));
-    prog.style.transform = 'scaleX(' + (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)) + ')';
+    if (act !== tick.act){ tick.act = act; links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + secs[act].id)); }
+    const pv = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight); if (Math.abs(pv - (tick.pv||0)) > .0005){ tick.pv = pv; prog.style.transform = 'scaleX(' + pv + ')'; }
     requestAnimationFrame(tick);
   }
   tick();
@@ -878,7 +905,8 @@ window.__S = { x:0, y:0, zoom:1, disp:0 };
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias:!weak }); }
   catch (err) { fallback.style.display = 'flex'; return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, weak ? 1 : 1.5));
+  const BASE_PR = Math.min(window.devicePixelRatio || 1, weak ? 1 : 1.25);
+  renderer.setPixelRatio(BASE_PR);
   renderer.setClearColor(0x070402, 1);
 
   const scene = new THREE.Scene();
@@ -1472,9 +1500,26 @@ window.__S = { x:0, y:0, zoom:1, disp:0 };
   /* ---------- loop ---------- */
   let last = performance.now(), t = 0, nextGlitch = 5 + R()*4, glitchLeft = 0;
 
+  let capMs = window.__lite ? 33 : 0, lastDraw = 0, fpsN = 0, fpsT = 0, level = 0, lowRuns = 0;
+  function setQuality(l){
+    level = l;
+    if (l >= 1){ renderer.setPixelRatio(Math.min(BASE_PR, 1)); }
+    if (l >= 2){ composer = null; renderer.setPixelRatio(Math.min(BASE_PR, .85)); }
+    if (l >= 3){ capMs = 33; renderer.setPixelRatio(.7); document.documentElement.classList.add('lite'); }
+    resize();
+  }
   function frameLoop(now){
     requestAnimationFrame(frameLoop);
-    if (window.__S.skipCore || document.hidden){ last = now; return; }
+    if (window.__S.skipCore || document.hidden){ last = now; fpsT = 0; return; }
+    if (capMs && now - lastDraw < capMs - 3) return;
+    lastDraw = now;
+    /* adaptive quality: if the average frame rate stays low, step quality down automatically */
+    if (!fpsT){ fpsT = now; fpsN = 0; }
+    fpsN++;
+    if (now - fpsT > 2000){
+      const fps = fpsN*1000/(now - fpsT); fpsT = now; fpsN = 0;
+      if (fps < (capMs ? 24 : 40) && level < 3){ if (++lowRuns >= 2){ setQuality(level + 1); lowRuns = 0; } } else lowRuns = 0;
+    }
     const rdt = Math.min((now - last)/1000, .05) * timeScale; last = now;
     const dt = paused ? 0 : rdt;
     t += dt;
